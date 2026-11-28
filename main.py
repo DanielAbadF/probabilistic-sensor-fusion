@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-
+from src.sensors import simulate_observations
 from src.simulation import simulate_trajectory
 
 
@@ -8,6 +8,14 @@ dt = 0.1
 steps = 300
 
 initial_state = np.array([0.0, 0.0, 0.0])
+
+landmarks = np.array([
+    [-5, 0],
+    [5, 0],
+    [-5, 8],
+    [5, 8],
+    [0, 3]
+])
 
 controls = np.zeros((steps, 2))
 controls[:, 0] = 1.0
@@ -28,6 +36,20 @@ ground_truth = simulate_trajectory(
     process_cov=process_cov, seed=42
 )
 
+observation_cov = np.diag([
+    0.15**2,
+    np.deg2rad(3)**2
+])
+
+observations = simulate_observations(
+    ground_truth,
+    landmarks,
+    observation_cov,
+    seed=123
+)
+
+print(observations.shape)
+print(observations[0])
 plt.plot(
     nominal[:, 0], nominal[:, 1],
     "--", label="Nominal trajectory"
@@ -44,4 +66,18 @@ plt.title("Robot trajectory with process noise")
 plt.axis("equal")
 plt.grid()
 plt.legend()
+
+plt.scatter(
+    landmarks[:, 0],
+    landmarks[:, 1],
+    marker="s",
+    label="Landmarks"
+)
+
+for i, landmark in enumerate(landmarks):
+    plt.annotate(f"L{i}", landmark)
+
+plt.legend()
+
+
 plt.show()
