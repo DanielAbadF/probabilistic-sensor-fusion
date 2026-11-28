@@ -38,3 +38,22 @@ def simulate_observations(
             observations[t, i] = observation
 
     return observations
+
+
+def observation_jacobian(state, landmark):
+    x, y, _ = state
+    lx, ly = landmark
+
+    dx = lx - x
+    dy = ly - y
+
+    q = dx**2 + dy**2
+    r = np.sqrt(q)
+
+    if q == 0:
+        raise ValueError("Robot and landmark coincide")
+
+    return np.array([
+        [-dx / r, -dy / r, 0],
+        [dy / q, -dx / q, -1]
+    ])
