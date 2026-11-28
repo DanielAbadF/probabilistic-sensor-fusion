@@ -3,6 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from src.filters.ekf import run_ekf
+from src.filters.ukf import run_ukf
+from src.filters.particle import run_particle_filter
 from src.sensors import simulate_observations
 from src.simulation import simulate_trajectory
 
@@ -36,6 +38,7 @@ observation_cov = np.diag([
     np.deg2rad(3)**2
 ])
 
+
 # Generate trajectories
 nominal = simulate_trajectory(
     initial_state, controls, dt
@@ -46,6 +49,7 @@ ground_truth = simulate_trajectory(
     process_cov=process_cov, seed=42
 )
 
+
 # Generate sensor observations
 observations = simulate_observations(
     ground_truth,
@@ -53,6 +57,7 @@ observations = simulate_observations(
     observation_cov,
     seed=123
 )
+
 
 # Extended Kalman Filter
 ekf_estimates, ekf_covariances = run_ekf(
@@ -66,62 +71,36 @@ ekf_estimates, ekf_covariances = run_ekf(
     observation_cov
 )
 
+
+# Unscented Kalman Filter
+ukf_estimates, ukf_covariances = run_ukf(
+    initial_state,
+    initial_cov,
+    controls,
+    observations,
+    landmarks,
+    dt,
+    process_cov,
+    observation_cov
+)
+
+
+# Particle Filter
+pf_estimates, pf_covariances = run_particle_filter(
+    initial_state,
+    initial_cov,
+    controls,
+    observations,
+    landmarks,
+    dt,
+    process_cov,
+    observation_cov,
+    n_particles=2000,
+    seed=456
+)
+
+
 # Evaluate position errors
-nominal_rmse = np.sqrt(np.mean(
-    np.sum(
-        (nominal[:, :2] - ground_truth[:, :2])**2,
-        axis=1
-    )
-))
-
-ekf_rmse = np.sqrt(np.mean(
-    np.sum(
-        (ekf_estimates[:, :2] - ground_truth[:, :2])**2,
-        axis=1
-    )
-))
-
-print(f"Nominal RMSE: {nominal_rmse:.4f} m")
-print(f"EKF RMSE: {ekf_rmse:.4f} m")
-
-# Visualize trajectories
-plt.figure()
-
-plt.plot(
-    nominal[:, 0], nominal[:, 1],
-    "--", label="Nominal trajectory"
-)
-
-plt.plot(
-    ground_truth[:, 0], ground_truth[:, 1],
-    label="Ground truth"
-)
-
-plt.plot(
-    ekf_estimates[:, 0], ekf_estimates[:, 1],
-    label="EKF", color="green"
-)
-
-plt.scatter(
-    landmarks[:, 0],
-    landmarks[:, 1],
-    marker="s",
-    label="Landmarks"
-)
-
-for i, landmark in enumerate(landmarks):
-    plt.annotate(f"L{i}", landmark)
-
-plt.xlabel("X (m)")
-plt.ylabel("Y (m)")
-plt.title("Extended Kalman Filter Localization")
-plt.axis("equal")
-plt.grid()
-plt.legend()
-
-# Visualize position errors
-time = np.arange(len(ground_truth)) * dt
-
 nominal_error = np.linalg.norm(
     nominal[:, :2] - ground_truth[:, :2], axis=1
 )
@@ -130,14 +109,108 @@ ekf_error = np.linalg.norm(
     ekf_estimates[:, :2] - ground_truth[:, :2], axis=1
 )
 
-plt.figure()
-plt.plot(time, nominal_error, label="Nominal")
-plt.plot(time, ekf_error, label="EKF")
+ukf_error = np.linalg.norm(
+    ukf_estimates[:, :2] - ground_truth[:, :2], axis=1
+)
 
-plt.xlabel("Time (s)")
-plt.ylabel("Position error (m)")
-plt.title("Localization error over time")
-plt.grid()
-plt.legend()
+pf_error = np.linalg.norm(
+    pf_estimates[:, :2] - ground_truth[:, :2], axis=1
+)
+
+
+# Calculate RMSE
+nominal_rmse = np.sqrt(np.mean(nominal_error**2))
+ekf_rmse = np.sqrt(np.mean(ekf_error**2))
+ukf_rmse = np.sqrt(np.mean(ukf_error**2))
+pf_rmse = np.sqrt(np.mean(pf_error**2))
+
+print(f"Nominal RMSE: {nominal_rmse:.4f} m")
+print(f"EKF RMSE:     {ekf_rmse:.4f} m")
+print(f"UKF RMSE:     {ukf_rmse:.4f} m")
+print(f"PF RMSE:      {pf_rmse:.4f} m")
+
+
+# Visualize trajectories
+fig, ax = plt.subplots()
+
+ax.plot(
+    nominal[:, 0], nominal[:, 1],
+    "--", label="Nominal trajectory",
+    color="tab:blue"
+)
+
+ax.plot(
+    ground_truth[:, 0], ground_truth[:, 1],
+    label="Ground truth",
+    color="tab:orange"
+)
+
+ax.plot(
+    ekf_estimates[:, 0], ekf_estimates[:, 1],
+    label="EKF", color="green"
+)
+
+ax.plot(
+    ukf_estimates[:, 0], ukf_estimates[:, 1],
+    "--", label="UKF", color="red"
+)
+
+ax.plot(
+    pf_estimates[:, 0], pf_estimates[:, 1],
+    ":", label="Particle Filter", color="purple"
+)
+
+ax.scatter(
+    landmarks[:, 0],
+    landmarks[:, 1],
+    marker="s",
+    label="Landmarks"
+)
+
+for i, landmark in enumerate(landmarks):
+    ax.annotate(f"L{i}", landmark)
+
+ax.set_xlabel("X (m)")
+ax.set_ylabel("Y (m)")
+ax.set_title("Probabilistic robot localization")
+ax.set_aspect("equal")
+ax.grid()
+ax.legend()
+
+fig.tight_layout()
+
+
+# Visualize position errors
+time = np.arange(len(ground_truth)) * dt
+
+fig, ax = plt.subplots()
+
+ax.plot(
+    time, nominal_error,
+    label="Nominal", color="tab:blue"
+)
+
+ax.plot(
+    time, ekf_error,
+    label="EKF", color="green"
+)
+
+ax.plot(
+    time, ukf_error,
+    "--", label="UKF", color="red"
+)
+
+ax.plot(
+    time, pf_error,
+    ":", label="Particle Filter", color="purple"
+)
+
+ax.set_xlabel("Time (s)")
+ax.set_ylabel("Position error (m)")
+ax.set_title("Localization error over time")
+ax.grid()
+ax.legend()
+
+fig.tight_layout()
 
 plt.show()
