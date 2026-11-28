@@ -1,4 +1,3 @@
-
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -14,22 +13,34 @@ controls = np.zeros((steps, 2))
 controls[:, 0] = 1.0
 controls[:, 1] = 0.3
 
-trajectory = simulate_trajectory(
+process_cov = np.diag([
+    0.02**2,
+    0.02**2,
+    0.01**2
+])
+
+nominal = simulate_trajectory(
     initial_state, controls, dt
 )
 
+ground_truth = simulate_trajectory(
+    initial_state, controls, dt,
+    process_cov=process_cov, seed=42
+)
+
 plt.plot(
-    trajectory[:, 0],
-    trajectory[:, 1],
+    nominal[:, 0], nominal[:, 1],
+    "--", label="Nominal trajectory"
+)
+
+plt.plot(
+    ground_truth[:, 0], ground_truth[:, 1],
     label="Ground truth"
 )
 
-plt.scatter(*trajectory[0, :2], label="Start")
-plt.scatter(*trajectory[-1, :2], label="End")
-
 plt.xlabel("X (m)")
 plt.ylabel("Y (m)")
-plt.title("Robot trajectory")
+plt.title("Robot trajectory with process noise")
 plt.axis("equal")
 plt.grid()
 plt.legend()
