@@ -24,10 +24,12 @@ def run_particle_filter(
     initial_state, initial_cov, controls,
     observations, landmarks, dt,
     process_cov, observation_cov,
-    n_particles=2000, seed=None
+    n_particles=2000, seed=None,
+    return_history=False
 ):
     rng = np.random.default_rng(seed)
 
+    # Initialize particles
     particles = rng.multivariate_normal(
         initial_state, initial_cov, size=n_particles
     )
@@ -36,6 +38,13 @@ def run_particle_filter(
 
     weights = np.full(n_particles, 1 / n_particles)
 
+    # Initialize particle history
+    history = []
+
+    if return_history:
+        history.append((particles.copy(), weights.copy()))
+
+    # Initialize state estimates and covariances
     estimates = np.zeros((len(controls) + 1, 3))
     covariances = np.zeros((len(controls) + 1, 3, 3))
 
@@ -96,6 +105,10 @@ def run_particle_filter(
             particles, weights
         )
 
+        # Save posterior particle distribution
+        if return_history:
+            history.append((particles.copy(), weights.copy()))
+
         # Resampling
         ess = 1 / np.sum(weights**2)
 
@@ -108,5 +121,8 @@ def run_particle_filter(
 
             particles = particles[indices]
             weights.fill(1 / n_particles)
+
+    if return_history:
+        return estimates, covariances, history
 
     return estimates, covariances

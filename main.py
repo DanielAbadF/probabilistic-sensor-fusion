@@ -7,6 +7,7 @@ from src.filters.ukf import run_ukf
 from src.filters.particle import run_particle_filter
 from src.sensors import simulate_observations
 from src.simulation import simulate_trajectory
+from src.visualization import plot_uncertainty
 
 
 dt = 0.1
@@ -86,7 +87,7 @@ ukf_estimates, ukf_covariances = run_ukf(
 
 
 # Particle Filter
-pf_estimates, pf_covariances = run_particle_filter(
+pf_estimates, pf_covariances, particle_history = run_particle_filter(
     initial_state,
     initial_cov,
     controls,
@@ -96,7 +97,8 @@ pf_estimates, pf_covariances = run_particle_filter(
     process_cov,
     observation_cov,
     n_particles=2000,
-    seed=456
+    seed=456,
+    return_history=True
 )
 
 
@@ -212,5 +214,18 @@ ax.grid()
 ax.legend()
 
 fig.tight_layout()
+
+
+# Visualize posterior uncertainty
+plot_uncertainty(
+    ground_truth,
+    ekf_estimates,
+    ekf_covariances,
+    ukf_estimates,
+    ukf_covariances,
+    particle_history,
+    dt
+)
+
 
 plt.show()
