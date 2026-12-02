@@ -39,6 +39,23 @@ def load_mrclam(dataset_path, robot_id=1):
         if subject in subject_to_index
     }
 
+    # Correct inconsistent landmark associations identified
+    # using the calibration interval of Dataset 1, Robot 1.
+    #
+    # Barcode 18 corresponds to subject 17.
+    # Barcode 61 corresponds to subject 11.
+    #
+    # Only apply the correction to the original mapping
+    # in the dataset and robot verified experimentally.
+    if dataset_path.name == "MRCLAM_Dataset1" and robot_id == 1:
+
+        if (
+            barcode_to_index.get(18) == subject_to_index[11]
+            and barcode_to_index.get(61) == subject_to_index[17]
+        ):
+            barcode_to_index[18] = subject_to_index[17]
+            barcode_to_index[61] = subject_to_index[11]
+
     # Load robot ground truth
     ground_truth = np.loadtxt(
         dataset_path / f"Robot{robot_id}_Groundtruth.dat",
