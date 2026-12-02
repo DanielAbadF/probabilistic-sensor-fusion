@@ -1,0 +1,7 @@
+Command: python -m main --dropout
+
+Scenario: Sensor dropout
+Nominal RMSE: 0.3301 m
+EKF RMSE:     0.1087 m
+UKF RMSE:     0.1070 m
+PF RMSE:      0.1020 m

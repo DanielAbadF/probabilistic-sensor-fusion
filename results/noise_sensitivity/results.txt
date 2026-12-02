@@ -1,0 +1,39 @@
+Command: python -m experiments.noise_sensitivity --trials 10
+
+Completed trial 1/10
+Completed trial 2/10
+Completed trial 3/10
+Completed trial 4/10
+Completed trial 5/10
+Completed trial 6/10
+Completed trial 7/10
+Completed trial 8/10
+Completed trial 9/10
+Completed trial 10/10
+
+Position RMSE (mean +/- standard deviation, m)
+
+Noise scale: 0.25x
+EKF: 0.0226 +/- 0.0010
+UKF: 0.0226 +/- 0.0010
+Particle Filter: 0.0227 +/- 0.0010
+
+Noise scale: 0.5x
+EKF: 0.0357 +/- 0.0022
+UKF: 0.0357 +/- 0.0022
+Particle Filter: 0.0358 +/- 0.0022
+
+Noise scale: 1x
+EKF: 0.0538 +/- 0.0046
+UKF: 0.0538 +/- 0.0046
+Particle Filter: 0.0541 +/- 0.0045
+
+Noise scale: 2x
+EKF: 0.0798 +/- 0.0092
+UKF: 0.0798 +/- 0.0092
+Particle Filter: 0.0803 +/- 0.0096
+
+Noise scale: 4x
+EKF: 0.1186 +/- 0.0171
+UKF: 0.1186 +/- 0.0171
+Particle Filter: 0.1194 +/- 0.0181

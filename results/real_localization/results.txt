@@ -1,0 +1,44 @@
+Command: python -m experiments.real_localization
+
+Robot: 1
+Synchronized states: 14905
+Retained observations: 4771
+Overwritten observations: 0
+Steps without observations: 77.56%
+
+Calibration: 0.0 to 300.0 s
+Evaluation: 300.0 to 1490.4 s
+
+Estimated Covproc (Q):
+[[ 0.0000025  -0.00000011  0.00000553]
+ [-0.00000011  0.00000292  0.00000033]
+ [ 0.00000553  0.00000033  0.00027652]]
+
+Estimated Covobs (R):
+[[0.0194259  0.00150444]
+ [0.00150444 0.00157529]]
+
+Mean process residual:
+[ 0.00003472  0.00007579 -0.00043703]
+
+Mean measurement residual:
+[-0.01411428 -0.01547109]
+
+Process noise RMS:
+[0.00158075 0.00170833 0.01662888]
+
+Measurement noise RMS:
+Range: 0.1394 m
+Bearing: 2.2741 deg
+
+Running EKF...
+
+Running UKF...
+
+Running Particle Filter...
+
+Real-world localization results
+Dead reckoning | Position RMSE: 4.3407 m | Heading RMSE: 82.3496 deg
+EKF | Position RMSE: 0.1486 m | Heading RMSE: 6.7230 deg | Runtime: 0.455 s
+UKF | Position RMSE: 0.1416 m | Heading RMSE: 6.6594 deg | Runtime: 1.093 s
+Particle Filter | Position RMSE: 0.1642 m | Heading RMSE: 6.8647 deg | Runtime: 3.954 s

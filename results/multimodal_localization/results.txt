@@ -1,0 +1,21 @@
+Command: python -m experiments.multimodal_localization --trials 10
+
+Completed trial 1/10
+Completed trial 2/10
+Completed trial 3/10
+Completed trial 4/10
+Completed trial 5/10
+Completed trial 6/10
+Completed trial 7/10
+Completed trial 8/10
+Completed trial 9/10
+Completed trial 10/10
+
+Multimodal localization experiment
+EKF: Before = 6.1093 +/- 2.0562 m | After = 0.8231 +/- 0.4555 m
+UKF: Before = 3.9265 +/- 3.5374 m | After = 0.5298 +/- 0.6160 m
+Particle Filter: Before = 5.1517 +/- 0.9532 m | After = 0.0874 +/- 0.0298 m
+True mode mass at 9.9 s: 0.496
+True mode mass at 10.0 s: 1.000
+True mode mass at 20.0 s: 1.000
+Minimum mean mass after reveal: 1.000

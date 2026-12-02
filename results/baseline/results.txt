@@ -1,0 +1,7 @@
+Command: python -m main
+
+Scenario: Baseline
+Nominal RMSE: 0.3301 m
+EKF RMSE:     0.0500 m
+UKF RMSE:     0.0500 m
+PF RMSE:      0.0502 m

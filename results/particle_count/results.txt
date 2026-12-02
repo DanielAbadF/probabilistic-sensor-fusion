@@ -1,0 +1,21 @@
+Command: python -m experiments.particle_count --trials 10
+
+Completed trial 1/10
+Completed trial 2/10
+Completed trial 3/10
+Completed trial 4/10
+Completed trial 5/10
+Completed trial 6/10
+Completed trial 7/10
+Completed trial 8/10
+Completed trial 9/10
+Completed trial 10/10
+
+Particle count sensitivity
+N =   500 | Early RMSE: 0.2560 +/- 0.1260 m | Global RMSE: 0.0869 +/- 0.0255 m | Median runtime: 0.112 s
+N =  1000 | Early RMSE: 0.2033 +/- 0.0906 m | Global RMSE: 0.0758 +/- 0.0170 m | Median runtime: 0.166 s
+N =  2000 | Early RMSE: 0.1582 +/- 0.0591 m | Global RMSE: 0.0675 +/- 0.0092 m | Median runtime: 0.271 s
+N =  5000 | Early RMSE: 0.1299 +/- 0.0599 m | Global RMSE: 0.0631 +/- 0.0101 m | Median runtime: 0.579 s
+N = 10000 | Early RMSE: 0.1301 +/- 0.0590 m | Global RMSE: 0.0630 +/- 0.0097 m | Median runtime: 1.502 s
+EKF | Early RMSE: 0.0749 m | Global RMSE: 0.0558 m | Median runtime: 0.040 s
+UKF | Early RMSE: 0.0750 m | Global RMSE: 0.0558 m | Median runtime: 0.130 s
