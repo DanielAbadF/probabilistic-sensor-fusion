@@ -22,25 +22,58 @@ def position_rmse(estimates, ground_truth):
     return np.sqrt(np.mean(np.sum(errors**2, axis=1)))
 
 
-def mode_probability(history, paths, true_mode):
+def mode_probability(history, ground_truth, true_mode):
+    angle = np.pi / 2 if true_mode == 0 else -np.pi / 2
+
+    c, s = np.cos(angle), np.sin(angle)
+
+    rotation = np.array([
+        [c, -s],
+        [s, c]
+    ])
+
+    # Construct the rotationally symmetric hypothesis
+    alternative = ground_truth.copy()
+
+    alternative[:, :2] = (
+        ground_truth[:, :2] @ rotation.T
+    )
+
+    alternative[:, 2] = normalize_angle(
+        ground_truth[:, 2] + angle
+    )
+
     probabilities = []
 
     for t, (particles, weights) in enumerate(history):
 
-        distances = np.linalg.norm(
-            particles[:, None, :2] - paths[:, t, :2],
-            axis=2
+        references = np.stack([
+            ground_truth[t],
+            alternative[t]
+        ])
+
+        errors = (
+            particles[:, None, :]
+            - references[None, :, :]
+        )
+
+        errors[..., 2] = normalize_angle(
+            errors[..., 2]
+        )
+
+        # Heading scale: 1 metre per radian
+        scores = (
+            np.sum(errors[..., :2]**2, axis=2)
+            + errors[..., 2]**2
         )
 
         assigned_modes = np.argmin(
-            distances, axis=1
+            scores, axis=1
         )
 
-        probability = weights[
-            assigned_modes == true_mode
-        ].sum()
-
-        probabilities.append(probability)
+        probabilities.append(
+            weights[assigned_modes == 0].sum()
+        )
 
     return np.array(probabilities)
 
@@ -104,14 +137,7 @@ def main():
         np.deg2rad(3)**2
     ])
 
-    # Nominal trajectory of each hypothesis
-    paths = np.array([
-        simulate_trajectory(mode, controls, dt)
-        for mode in modes
-    ])
-
     names = ["EKF", "UKF", "Particle Filter"]
-
     colors = ["green", "red", "purple"]
 
     results = np.zeros((args.trials, 3, 2))
@@ -125,7 +151,6 @@ def main():
 
         rng = np.random.default_rng(789 + trial)
 
-        # Alternate the true initial hypothesis
         true_mode = trial % 2
 
         true_initial = rng.multivariate_normal(
@@ -201,7 +226,7 @@ def main():
             )
 
         probabilities[trial] = mode_probability(
-            history, paths, true_mode
+            history, ground_truth, true_mode
         )
 
         # Keep the first trial for visualization
@@ -235,6 +260,17 @@ def main():
             f"True mode mass at {time[t]:.1f} s: "
             f"{probabilities[:, t].mean():.3f}"
         )
+
+    minimum_mass = (
+        probabilities[:, reveal:]
+        .mean(axis=0)
+        .min()
+    )
+
+    print(
+        f"Minimum mean mass after reveal: "
+        f"{minimum_mass:.3f}"
+    )
 
     ground_truth, ekf, ukf, pf, history = demo
 
@@ -385,7 +421,7 @@ def main():
     ax.set_ylabel("Posterior particle weight")
 
     ax.set_title(
-        "Probability mass assigned to true hypothesis (approx.)"
+        "Mass near true symmetry branch (approx.)"
     )
 
     ax.grid(alpha=0.3)
