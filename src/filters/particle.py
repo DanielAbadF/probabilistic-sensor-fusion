@@ -25,14 +25,27 @@ def run_particle_filter(
     observations, landmarks, dt,
     process_cov, observation_cov,
     n_particles=2000, seed=None,
-    return_history=False
+    return_history=False,
+    initial_particles=None
 ):
     rng = np.random.default_rng(seed)
 
     # Initialize particles
-    particles = rng.multivariate_normal(
-        initial_state, initial_cov, size=n_particles
-    )
+    if initial_particles is None:
+        particles = rng.multivariate_normal(
+            initial_state,
+            initial_cov,
+            size=n_particles
+        )
+    else:
+        particles = np.array(
+            initial_particles,
+            dtype=float,
+            copy=True
+        )
+
+        if particles.shape != (n_particles, 3):
+            raise ValueError("Invalid initial particle shape")
 
     particles[:, 2] = normalize_angle(particles[:, 2])
 
@@ -64,7 +77,9 @@ def run_particle_filter(
         particles[:, 2] += omega * dt
 
         particles += rng.multivariate_normal(
-            np.zeros(3), process_cov, size=n_particles
+            np.zeros(3),
+            process_cov,
+            size=n_particles
         )
 
         particles[:, 2] = normalize_angle(particles[:, 2])
@@ -101,6 +116,7 @@ def run_particle_filter(
         weights = np.exp(
             log_weights - np.max(log_weights)
         )
+
         weights /= weights.sum()
 
         # State estimation
