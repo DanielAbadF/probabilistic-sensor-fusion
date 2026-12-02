@@ -1,4 +1,6 @@
 
+import argparse
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -8,6 +10,17 @@ from src.filters.particle import run_particle_filter
 from src.sensors import simulate_observations
 from src.simulation import simulate_trajectory
 from src.visualization import plot_uncertainty
+
+
+parser = argparse.ArgumentParser()
+
+parser.add_argument(
+    "--dropout",
+    action="store_true",
+    help="Disable landmark observations from 10 to 20 seconds"
+)
+
+args = parser.parse_args()
 
 
 dt = 0.1
@@ -58,6 +71,19 @@ observations = simulate_observations(
     observation_cov,
     seed=123
 )
+
+
+# Configure sensor dropout
+time = np.arange(len(ground_truth)) * dt
+
+dropout_start = 10
+dropout_end = 20
+
+if args.dropout:
+    missing = (time >= dropout_start) & (time < dropout_end)
+    observations[missing] = np.nan
+
+print("Scenario:", "Sensor dropout" if args.dropout else "Baseline")
 
 
 # Extended Kalman Filter
@@ -183,8 +209,6 @@ fig.tight_layout()
 
 
 # Visualize position errors
-time = np.arange(len(ground_truth)) * dt
-
 fig, ax = plt.subplots()
 
 ax.plot(
@@ -207,6 +231,15 @@ ax.plot(
     ":", label="Particle Filter", color="purple"
 )
 
+if args.dropout:
+    ax.axvspan(
+        dropout_start,
+        dropout_end,
+        color="gray",
+        alpha=0.2,
+        label="Sensor dropout"
+    )
+
 ax.set_xlabel("Time (s)")
 ax.set_ylabel("Position error (m)")
 ax.set_title("Localization error over time")
@@ -227,5 +260,41 @@ plot_uncertainty(
     dt
 )
 
+
+# Visualize position uncertainty
+fig, ax = plt.subplots()
+
+for covariances, label, color, style in [
+    (ekf_covariances, "EKF", "green", "-"),
+    (ukf_covariances, "UKF", "red", "--"),
+    (pf_covariances, "Particle Filter", "purple", ":")
+]:
+    uncertainty = np.trace(
+        covariances[:, :2, :2],
+        axis1=1,
+        axis2=2
+    )
+
+    ax.plot(
+        time, uncertainty,
+        style, color=color, label=label
+    )
+
+if args.dropout:
+    ax.axvspan(
+        dropout_start,
+        dropout_end,
+        color="gray",
+        alpha=0.2,
+        label="Sensor dropout"
+    )
+
+ax.set_xlabel("Time (s)")
+ax.set_ylabel("Position variance (m²)")
+ax.set_title("Evolution of position uncertainty")
+ax.grid()
+ax.legend()
+
+fig.tight_layout()
 
 plt.show()

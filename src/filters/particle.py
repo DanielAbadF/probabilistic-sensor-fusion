@@ -77,6 +77,9 @@ def run_particle_filter(
         for landmark, observation in zip(
             landmarks, observations[t]
         ):
+            if not np.all(np.isfinite(observation)):
+                continue
+
             dx = landmark[0] - particles[:, 0]
             dy = landmark[1] - particles[:, 1]
 

@@ -123,6 +123,9 @@ def run_ukf(
         )
 
         for landmark, observation in zip(landmarks, observations[t]):
+            if not np.all(np.isfinite(observation)):
+                continue
+
             state, cov = update(
                 state, cov, observation,
                 landmark, observation_cov
